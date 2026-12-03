@@ -6,16 +6,17 @@ import {
   deleteProductController,
 } from "../controllers/productController.js";
 import upload from "../middlewares/multer.js";
-import { authAdmin } from "../middlewares/authMiddleware.js";
+import { authAdmin, authUser } from "../middlewares/authMiddleware.js";
 
 const productRouter = express.Router();
 //User Routes
 productRouter.get("/list", listProductsController);
 productRouter.get("/:id", getProductByIdController);
 
-//Admin Routes
+//Admin Routes (authUser ต้องมาก่อน authAdmin เพราะ authAdmin ใช้ req.user)
 productRouter.post(
   "/add",
+  authUser,
   authAdmin,
   upload.fields([
     { name: "image1", maxCount: 1 },
@@ -25,6 +26,6 @@ productRouter.post(
   ]),
   addProductController
 );
-productRouter.delete("/:id", authAdmin, deleteProductController);
+productRouter.delete("/:id", authUser, authAdmin, deleteProductController);
 
 export default productRouter;
